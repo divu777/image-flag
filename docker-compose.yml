@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: media
       POSTGRES_DB: media_pipeline
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -24,8 +24,10 @@ services:
       # container you might already have running locally (e.g. on 5672/15672).
       # Other services in this stack talk to it over the internal Docker
       # network as `rabbitmq:5672`, so this only affects host-side access.
-      - "5673:5672"
-      - "15673:15672"
+      - "127.0.0.1:5673:5672"
+      - "127.0.0.1:15673:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 5s
@@ -35,7 +37,7 @@ services:
   redis:
     image: redis:7-alpine
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -57,8 +59,9 @@ services:
       context: .
       dockerfile: packages/api/Dockerfile
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
+      NODE_ENV: ${NODE_ENV:-development}
       PORT: 3000
       DATABASE_URL: postgres://media:media@postgres:5432/media_pipeline
       AMQP_URL: amqp://guest:guest@rabbitmq:5672
@@ -66,10 +69,7 @@ services:
       GCS_BUCKET: ${GCS_BUCKET}
       JWT_SECRET: ${JWT_SECRET}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
-      GOOGLE_APPLICATION_CREDENTIALS: /secrets/gcp-key.json
       GCS_SIGNER_SERVICE_ACCOUNT: ${GCS_SIGNER_SERVICE_ACCOUNT:-}
-    volumes:
-      - ${GCP_KEY_FILE:-./gcp-key.json}:/secrets/gcp-key.json:ro
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -87,9 +87,6 @@ services:
       AMQP_URL: amqp://guest:guest@rabbitmq:5672
       GCS_BUCKET: ${GCS_BUCKET}
       HUGGINGFACE_API_TOKEN: ${HUGGINGFACE_API_TOKEN}
-      GOOGLE_APPLICATION_CREDENTIALS: /secrets/gcp-key.json
-    volumes:
-      - ${GCP_KEY_FILE:-./gcp-key.json}:/secrets/gcp-key.json:ro
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -118,9 +115,10 @@ services:
       args:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
     ports:
-      - "5173:80"
+      - "127.0.0.1:5173:80"
     depends_on:
       - api
 
 volumes:
   postgres_data:
+  rabbitmq_data:

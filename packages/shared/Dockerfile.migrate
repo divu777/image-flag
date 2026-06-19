@@ -1,0 +1,10 @@
+FROM node:20-alpine
+# Prisma's query/schema engine binaries need OpenSSL, which node:20-alpine doesn't ship by default.
+RUN apk add --no-cache openssl
+WORKDIR /app
+COPY package.json package-lock.json* tsconfig.base.json ./
+COPY packages/shared/package.json packages/shared/package.json
+RUN npm install
+COPY packages/shared packages/shared
+WORKDIR /app/packages/shared
+CMD ["npx", "prisma", "db", "push", "--schema=prisma/schema.prisma", "--accept-data-loss"]

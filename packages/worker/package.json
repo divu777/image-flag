@@ -1,0 +1,26 @@
+{
+  "name": "@media-pipeline/worker",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@media-pipeline/shared": "*",
+    "amqplib": "^0.10.4",
+    "@prisma/client": "^5.19.1",
+    "@google-cloud/vision": "^4.3.2",
+    "@google-cloud/storage": "^7.12.1",
+    "node-fetch": "^2.7.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4",
+    "vitest": "^2.0.5",
+    "@types/amqplib": "^0.10.5",
+    "@types/node": "^20.14.0",
+    "@types/node-fetch": "^2.6.11"
+  }
+}

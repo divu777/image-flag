@@ -1,0 +1,17 @@
+{
+  "name": "@media-pipeline/shared",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "prisma generate --schema=prisma/schema.prisma && tsc -p tsconfig.json",
+    "db:push": "prisma db push --schema=prisma/schema.prisma --accept-data-loss"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.19.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4",
+    "prisma": "^5.19.1"
+  }
+}

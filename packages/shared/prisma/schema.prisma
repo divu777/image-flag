@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum JobStatus {
+  pending
+  processing
+  succeeded
+  failed
+
+  @@map("job_status")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  jobs         Job[]
+
+  @@map("users")
+}
+
+model Job {
+  id               String     @id @default(uuid())
+  userId           String     @map("user_id")
+  user             User       @relation(fields: [userId], references: [id])
+  status           JobStatus  @default(pending)
+  attemptCount     Int        @default(0) @map("attempt_count")
+  gcsObjectPath    String     @map("gcs_object_path")
+  originalFilename String     @map("original_filename")
+  mimeType         String     @map("mime_type")
+  errorMessage     String?    @map("error_message")
+  createdAt        DateTime   @default(now()) @map("created_at")
+  updatedAt        DateTime   @updatedAt @map("updated_at")
+  result           JobResult?
+
+  @@map("jobs")
+}
+
+model JobResult {
+  jobId           String   @id @map("job_id")
+  job              Job      @relation(fields: [jobId], references: [id])
+  caption          String?
+  labels           Json?
+  flagged          Boolean  @default(false)
+  flaggedCategory  String?  @map("flagged_category")
+
+  @@map("job_results")
+}
